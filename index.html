@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Analisis Risiko Media Pembawa HPIK</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    .kat-belum { background: #455a64; color: #fff; }
+    .sub-badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 5px;
+      font-weight: 700;
+      font-size: 0.9rem;
+    }
+    .sub-tinggi { background: #ffebee; color: #b71c1c; border: 1px solid #ef9a9a; }
+    .sub-sedang { background: #fff8e1; color: #e65100; border: 1px solid #ffe082; }
+    .sub-rendah { background: #e8f5e9; color: #1b5e20; border: 1px solid #a5d6a7; }
+    .select-status-cek {
+      width: auto;
+      min-width: 170px;
+      padding: 6px 8px;
+      font-size: 0.9rem;
+    }
+    #saran-hs {
+      font-size: 0.92rem;
+      padding: 6px;
+      line-height: 1.5;
+    }
+    #saran-hs option {
+      padding: 5px 8px;
+      border-bottom: 1px solid #eee;
+    }
+    #hasil-hs:not(:empty) {
+      background: #f4f8fb;
+      border: 1px solid #cfd8df;
+      border-left: 4px solid #0b4f6c;
+      border-radius: 6px;
+      padding: 10px 12px;
+      margin-top: 8px;
+      font-size: 0.9rem;
+      color: #222;
+      max-height: 240px;
+      overflow-y: auto;
+    }
+    /* ===== BARU: Panel preview syarat ekspor (diisi otomatis app.js) ===== */
+    #panel-syarat-ekspor-live:not([hidden]) {
+      display: block;
+      background: #f4f8fb;
+      border: 1px solid #cfd8df;
+      border-left: 4px solid #0b4f6c;
+      border-radius: 6px;
+      padding: 12px 14px;
+      margin: 4px 0 14px;
+      font-size: 0.92rem;
+      color: #222;
+      max-height: 320px;
+      overflow-y: auto;
+    }
+    #panel-syarat-ekspor-live h4 {
+      margin: 0 0 8px;
+      font-size: 0.98rem;
+      color: #0b4f6c;
+    }
+    #panel-syarat-ekspor-live ul,
+    #panel-syarat-ekspor-live ol {
+      margin: 6px 0;
+      padding-left: 20px;
+    }
+    #panel-syarat-ekspor-live li {
+      margin-bottom: 6px;
+      line-height: 1.5;
+    }
+    #panel-syarat-ekspor-live .cek-syarat-item {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 0;
+      border-bottom: 1px dashed #dfe7ec;
+    }
+    /* ===== BARU: baris checkbox IKI ===== */
+    .row-iki {
+      background: #eef6ee;
+      border: 1px solid #cfe3cf;
+      border-radius: 6px;
+      padding: 10px 12px;
+    }
+    .row-iki .hint {
+      display: block;
+      margin-top: 4px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Analisis Risiko Media Pembawa HPIK</h1>
+    <p>Dasar hukum: Kepdep Karantina Ikan No. 2/2024 (Kategori Risiko) &amp;
+       Kepkaban No. 677/2025 (Jenis HPIK) &amp;
+       Perba No. 14/2024 Pasal 259–265 (Pengeluaran/Ekspor)</p>
+  </header>
+  <main>
+    <section class="card">
+      <h2>1. Data Media Pembawa</h2>
+      <form id="form-analisis">
+        <div class="row">
+          <label>Arah lalu lintas</label>
+          <label class="inline"><input type="radio" name="arah" value="impor" checked> Pemasukan (Impor)</label>
+          <label class="inline"><input type="radio" name="arah" value="antar"> Pengeluaran Antar Area</label>
+          <label class="inline"><input type="radio" name="arah" value="ekspor"> Pengeluaran (Ekspor)</label>
+        </div>
+        <div class="row">
+          <label for="nama">Nama ikan / media (Indonesia, Inggris, atau ilmiah)</label>
+          <input id="nama" list="daftar-inang" placeholder="Contoh: udang vaname, kerapu macan, atau Oncorhynchus mykiss">
+          <datalist id="daftar-inang"></datalist>
+          <div id="hasil-cek-spesies" class="hint"></div>
+        </div>
+        <div class="row">
+          <label for="kerentanan">Status kerentanan HPIK</label>
+          <select id="kerentanan">
+            <option value="auto">Otomatis (cek ke Kepkaban 677/2025)</option>
+            <option value="rentan">Inang Rentan (Susceptible)</option>
+            <option value="tidak">Non Inang Rentan (Non Susceptible)</option>
+          </select>
+        </div>
+        <div class="row">
+          <label for="grup">Kelompok &amp; kondisi media pembawa</label>
+          <select id="grup"></select>
+        </div>
+        <div class="row">
+          <label for="hs">Kode HS (opsional)</label>
+          <input id="hs" placeholder="Contoh: 0306.17.21">
+          <div id="hasil-hs" class="hint"></div>
+        </div>
+        <fieldset id="fs-impor">
+          <legend>Status Negara Asal (Impor – Tabel 4)</legend>
+          <div class="row">
+            <label for="woah">Status WOAH &amp; HPIK negara asal</label>
+            <select id="woah">
+              <option value="NW">Bukan anggota WOAH</option>
+              <option value="TB">Anggota WOAH – tidak bebas (wabah / endemik HPIK)</option>
+              <option value="B">Anggota WOAH – bebas HPIK</option>
+            </select>
+          </div>
+          <div class="row">
+            <label for="psi">Pelaksanaan Pre-Shipment Inspection (PSI)</label>
+            <select id="psi">
+              <option value="BP">Belum dilakukan PSI</option>
+              <option value="SP">Sudah dilakukan PSI</option>
+            </select>
+          </div>
+        </fieldset>
+        <fieldset id="fs-antar" hidden>
+          <legend>Status Area Asal (Domestik – Tabel 5)</legend>
+          <div class="row">
+            <label for="area">Status HPIK Area asal</label>
+            <select id="area">
+              <option value="TB">Tidak bebas (tertular) HPIK</option>
+              <option value="B">Bebas HPIK</option>
+            </select>
+          </div>
+        </fieldset>
+        <fieldset id="fs-ekspor" hidden>
+          <legend>Data Tujuan &amp; Persyaratan Pengeluaran (Ekspor)</legend>
+          <div class="row">
+            <label for="negara-ekspor">Negara Tujuan Ekspor</label>
+            <select id="negara-ekspor">
+              <option value="">— Pilih negara tujuan —</option>
+              <option value="US">Amerika Serikat (USA)</option>
+              <option value="EU">Uni Eropa (EU)</option>
+              <option value="JP">Jepang</option>
+              <option value="CN">China (Tiongkok)</option>
+              <option value="AU">Australia</option>
+              <option value="SG">Singapura</option>
+              <option value="MY">Malaysia</option>
+              <option value="KR">Korea Selatan</option>
+              <option value="VN">Vietnam</option>
+              <option value="TH">Thailand</option>
+              <option value="SA">Arab Saudi (KSA)</option>
+              <option value="LAIN">Negara Lain / Belum terdaftar (Ketik Manual)</option>
+            </select>
+          </div>
+          <div id="box-negara-kustom" class="row" hidden>
+            <label for="nama-negara-kustom">Nama Negara Tujuan</label>
+            <input type="text" id="nama-negara-kustom" placeholder="Contoh: Filipina, Selandia Baru, Chili, UEA, dll.">
+          </div>
+          <div class="row">
+            <label for="peruntukan-ekspor">Peruntukan ekspor di negara tujuan</label>
+            <select id="peruntukan-ekspor">
+              <option value="otomatis">Otomatis sesuai kelompok media pembawa</option>
+              <option value="konsumsi">Pangan / Konsumsi Manusia</option>
+              <option value="hidup">Organisme Akuatik Hidup (Ikan Hias / Benih / Budidaya)</option>
+              <option value="non_konsumsi">Pakan / Bahan Baku Non-Konsumsi / Lainnya</option>
+            </select>
+          </div>
+          <!-- BARU: Panel preview syarat negara tujuan (diisi otomatis oleh app.js) -->
+          <div id="panel-syarat-ekspor-live" hidden></div>
+          <div class="row">
+            <label for="parameter-uji-ekspor">Penyakit / parameter uji yang dipersyaratkan negara tujuan / protokol (opsional)</label>
+            <input id="parameter-uji-ekspor" placeholder="Contoh: WSSV, AHPND, Salmonella, Histamin, bebas antibiotik, atau sesuai Import Permit">
+            <div class="hint">Terisi otomatis dari persyaratan negara tujuan bila tersedia — dapat diubah manual.</div>
+          </div>
+          <!-- BARU: Jalur surveilans IKI (Pasal 265 Perba 14/2024) -->
+          <div class="row row-iki">
+            <label class="inline">
+              <input type="checkbox" id="asal-iki">
+              Media pembawa berasal dari Instalasi Karantina Ikan (IKI) / unit biosekuriti yang tersertifikasi
+              <span class="hint">Jalur pemeriksaan kesehatan berbasis surveilans — Pasal 265 Perba No. 14/2024</span>
+            </label>
+          </div>
+          <div class="row">
+            <label for="penetapan-ekspor">Penetapan kategori risiko ekspor resmi (opsional – bila sudah ada dasar pejabat/protokol)</label>
+            <select id="penetapan-ekspor">
+              <option value="BELUM">Belum ditetapkan resmi (tampilkan Indikator Awal Media saja)</option>
+              <option value="TINGGI">Ditetapkan: Risiko Tinggi</option>
+              <option value="SEDANG">Ditetapkan: Risiko Sedang</option>
+              <option value="RENDAH">Ditetapkan: Risiko Rendah</option>
+            </select>
+          </div>
+          <div class="row">
+            <label for="dasar-ekspor">Nomor dokumen dasar / protokol / catatan verifikator (opsional)</label>
+            <input id="dasar-ekspor" placeholder="Contoh: Protokol Ekspor / Import Permit / Surat Tugas Pemeriksaan">
+          </div>
+        </fieldset>
+        <div class="row">
+          <label for="patuh">Catatan kepatuhan pelaku usaha (Bab IV)</label>
+          <select id="patuh">
+            <option value="belum">Belum ada rekaman</option>
+            <option value="patuh">Patuh (pemeriksaan fisik 10%)</option>
+            <option value="kurang">Kurang patuh (pemeriksaan fisik 30%)</option>
+            <option value="tidak">Tidak patuh (pemeriksaan fisik 100%)</option>
+          </select>
+        </div>
+        <button type="submit">Analisis Risiko</button>
+      </form>
+    </section>
+    <section id="hasil" class="card" hidden></section>
+  </main>
+  <footer>
+    <p>Prototipe Analisis Risiko Karantina Ikan. Verifikasi seluruh hasil dengan dokumen resmi dan ketentuan negara tujuan sebelum digunakan di lapangan.</p>
+  </footer>
+  <script src="js/data-hpik.js"></script>
+  <script src="js/data-hs.js"></script>
+  <script src="js/data-nama-hs.js"></script>
+  <script src="js/data-ekspor.js"></script>
+  <script src="js/rules.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/hs-ui.js"></script>
+</body>
+</html>
